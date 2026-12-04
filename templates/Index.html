@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EXP Luck | Premium PS99 Casino</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/alpinejs" defer></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: '#10b981', // Emerald
+                        brandDark: '#047857',
+                        bgDark: '#0a0c10',
+                        panel: '#12151c',
+                        accent: '#ef4444', // Red
+                        gold: '#f59e0b'
+                    },
+                    fontFamily: { sans: ['Outfit', 'sans-serif'] },
+                    boxShadow: {
+                        'glow-green': '0 0 20px rgba(16, 185, 129, 0.4)',
+                        'glow-red': '0 0 20px rgba(239, 68, 68, 0.4)',
+                        'glow-gold': '0 0 20px rgba(245, 158, 11, 0.4)',
+                        'inner-glow': 'inset 0 0 20px rgba(255,255,255,0.05)'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #0a0c10; color: #e2e8f0; overflow-x: hidden; font-family: 'Outfit', sans-serif; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0a0c10; }
+        ::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #10b981; }
+
+        .glass-panel {
+            background: rgba(18, 21, 28, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Game Card Animations */
+        .game-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+        .game-card:hover {
+            transform: translateY(-10px) scale(1.03);
+            border-color: rgba(16, 185, 129, 0.6);
+            box-shadow: 0 15px 35px -5px rgba(16, 185, 129, 0.4);
+            z-index: 10;
+        }
+        .game-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.1), transparent);
+            transform: skewX(-25deg);
+            transition: 0.5s;
+        }
+        .game-card:hover::before {
+            left: 125%;
+        }
+
+        /* Animations */
+        @keyframes float { 0% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-15px) rotate(2deg); } 100% { transform: translateY(0px) rotate(0deg); } }
+        @keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); } 70% { box-shadow: 0 0 0 15px rgba(16, 185, 129, 0); } 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes shimmer { 0% { background-position: -1000px 0; } 100% { background-position: 1000px 0; } }
+        
+        .animate-float { animation: float 6s ease-in-out infinite; }
+        .animate-pulse-ring { animation: pulse-ring 2s infinite; }
+        .page-enter { animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        
+        /* Live Banner Shimmer */
+        .shimmer-bg {
+            background: linear-gradient(90deg, rgba(239,68,68,0.1) 25%, rgba(239,68,68,0.2) 50%, rgba(239,68,68,0.1) 75%);
+            background-size: 1000px 100%;
+            animation: shimmer 3s infinite linear;
+        }
+
+        /* Gradient Text */
+        .text-gradient-red { background: linear-gradient(135deg, #ef4444 0%, #f97316 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .text-gradient-green { background: linear-gradient(135deg, #10b981 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden" x-data="{ tab: 'home', sidebarOpen: true, balance: {{ user.balance }} }" x-init="
+    let start = 0; let end = balance; let duration = 1000;
+    let startTime = null;
+    function animateCount(timestamp) {
+        if (!startTime) startTime = timestamp;
+        let progress = timestamp - startTime;
+        let current = Math.min(start + (end - start) * (progress / duration), end);
+        $el.querySelector('#balance-display').innerText = Math.floor(current).toLocaleString();
+        if (progress < duration) window.requestAnimationFrame(animateCount);
+    }
+    window.requestAnimationFrame(animateCount);
+">
+
+    <!-- Sidebar -->
+    <aside :class="sidebarOpen ? 'w-72' : 'w-24'" class="glass-panel border-r border-white/5 flex flex-col transition-all duration-500 z-50 relative">
+        <!-- Glow effect behind logo -->
+        <div class="absolute top-0 left-0 w-full h-32 bg-brand/10 blur-3xl rounded-full"></div>
+        
+        <div class="p-6 flex items-center justify-center border-b border-white/5 relative z-10">
+            <div class="bg-[#0a0c10] p-1 rounded-2xl border border-brand/30 flex items-center justify-center w-16 h-16 shadow-glow-green relative group cursor-pointer hover:scale-105 transition-transform">
+                <img src="/static/logo.png" alt="GL" class="absolute w-12 h-12 object-contain z-10" onerror="this.style.display='none'; document.getElementById('logo-fallback').style.display='block'">
+                <span id="logo-fallback" class="text-gradient-green font-black text-3xl hidden z-10">GL</span>
+            </div>
+        </div>
+        
+        <div class="flex-1 flex flex-col gap-3 p-4 relative z-10 mt-4">
+            <!-- Nav Items -->
+            <button @click="tab = 'home'" :class="tab === 'home' ? 'bg-brand/10 text-brand border-brand/50 shadow-[0_0_15px_rgba(16,185,129,0.15)]' : 'text-slate-400 hover:text-white hover:bg-white/5 border-transparent'" class="flex items-center gap-4 p-4 rounded-2xl transition-all duration-300 border w-full group">
+                <svg class="w-6 h-6 shrink-0 group-hover:scale-110 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                <span x-show="sidebarOpen" class="font-bold text-lg whitespace-nowrap">Home</span>
+            </button>
+            
+            <button @click="tab = 'pvp'" :class="tab === 'pvp' ? 'bg-accent/10 text-accent border-accent/50 shadow-glow-red' : 'text-slate-400 hover:text-white hover:bg-white/5 border-transparent'" class="flex items-center gap-4 p-4 rounded-2xl transition-all duration-300 border w-full group">
+                <svg class="w-6 h-6 shrink-0 group-hover:scale-110 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <span x-show="sidebarOpen" class="font-bold text-lg whitespace-nowrap">PvP Arena</span>
+            </button>
+            
+            <button @click="tab = 'giveaway'" :class="tab === 'giveaway' ? 'bg-gold/10 text-gold border-gold/50 shadow-glow-gold' : 'text-slate-400 hover:text-white hover:bg-white/5 border-transparent'" class="flex items-center gap-4 p-4 rounded-2xl transition-all duration-300 border w-full group">
+                <svg class="w-6 h-6 shrink-0 group-hover:scale-110 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"></path></svg>
+                <span x-show="sidebarOpen" class="font-bold text-lg whitespace-nowrap">Giveaways</span>
+            </button>
+            
+            <button @click="tab = 'wallet'" :class="tab === 'wallet' ? 'bg-brand/10 text-brand border-brand/50 shadow-glow-green' : 'text-slate-400 hover:text-white hover:bg-white/5 border-transparent'" class="flex items-center gap-4 p-4 rounded-2xl transition-all duration-300 border w-full group">
+                <svg class="w-6 h-6 shrink-0 group-hover:scale-110 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+                <span x-show="sidebarOpen" class="font-bold text-lg whitespace-nowrap">Wallet</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col relative overflow-y-auto overflow-x-hidden bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-gray-900 via-[#0a0c10] to-black">
+        
+        <!-- Header -->
+        <header class="sticky top-0 z-40 flex justify-between items-center px-8 py-5 border-b border-white/5 bg-[#0a0c10]/80 backdrop-blur-xl">
+            <button @click="sidebarOpen = !sidebarOpen" class="text-slate-400 hover:text-white p-2.5 rounded-xl bg-white/5 hover:bg-white/10 transition border border-transparent hover:border-white/10">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            </button>
+            
+            <!-- Wallet Widget -->
+            <div class="flex items-center gap-3 bg-white/5 rounded-full py-1.5 pl-2 pr-6 border border-white/10 hover:border-brand/50 transition-all duration-300 cursor-pointer group hover:shadow-glow-green" @click="tab = 'wallet'">
+                <div class="bg-brand text-black p-2 rounded-full shadow-lg group-hover:rotate-12 transition-transform">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z"></path><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clip-rule="evenodd"></path></svg>
+                </div>
+                <span id="balance-display" class="font-extrabold text-xl text-white tracking-wide">{{ user.balance | format_number }}</span>
+                <div class="w-2 h-2 rounded-full bg-brand animate-pulse ml-2"></div>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <button onclick="claimDaily()" class="flex items-center gap-2 bg-gradient-to-r from-red-500/20 to-orange-500/20 text-red-400 px-5 py-2.5 rounded-xl font-bold border border-red-500/30 hover:from-red-500 hover:to-orange-500 hover:text-white transition-all transform hover:scale-105 shadow-[0_0_15px_rgba(239,68,68,0.2)] hover:shadow-[0_0_20px_rgba(239,68,68,0.5)]">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Daily Reward
+                </button>
+                {% if user.user_id == owner_id or user.is_admin == 1 %}
+                <a href="/admin" class="bg-white/5 hover:bg-white/10 p-2.5 rounded-full transition border border-white/10 hover:border-white/30 group text-white px-5 font-bold flex items-center gap-2">
+                    <svg class="w-5 h-5 group-hover:rotate-90 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    Admin
+                </a>
+                {% endif %}
+                <a href="/logout" class="text-slate-400 hover:text-white font-semibold transition">Logout</a>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="p-6 md:p-10 max-w-[1400px] mx-auto w-full relative">
+            
+            <!-- HOME TAB -->
+            <div x-show="tab === 'home'" x-transition:enter="page-enter" class="w-full">
+                <!-- Hero Section -->
+                <div class="relative rounded-[2.5rem] p-10 md:p-16 mb-12 overflow-hidden border border-white/10 shadow-2xl bg-[#0d1117] group">
+                    <!-- Animated Background Elements -->
+                    <div class="absolute top-0 left-0 w-full h-full overflow-hidden rounded-[2.5rem]">
+                        <div class="absolute -top-40 -left-40 w-[500px] h-[500px] bg-brand/20 rounded-full blur-[100px] group-hover:bg-brand/30 transition-all duration-1000"></div>
+                        <div class="absolute -bottom-40 -right-40 w-[500px] h-[500px] bg-red-500/10 rounded-full blur-[100px] group-hover:bg-red-500/20 transition-all duration-1000"></div>
+                    </div>
+
+                    <div class="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-12">
+                        <div class="max-w-2xl text-center lg:text-left">
+                            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-sm font-bold text-slate-300 mb-6 backdrop-blur-md">
+                                <span class="w-2 h-2 rounded-full bg-brand animate-pulse"></span> Over 10,000+ Active Players
+                            </div>
+                            <h1 class="text-5xl md:text-7xl font-black text-white mb-6 leading-[1.1] tracking-tight drop-shadow-2xl">
+                                The Ultimate <br>
+                                <span class="text-gradient-red">PS99 Casino</span>
+                            </h1>
+                            <p class="text-lg text-slate-400 mb-8 font-medium max-w-lg mx-auto lg:mx-0">Provably fair games, instant withdrawals, and massive payouts. Join the most trusted community today.</p>
+                            
+                            <div class="flex flex-wrap justify-center lg:justify-start gap-4 mb-10">
+                                <div class="flex items-center gap-2 bg-white/5 backdrop-blur-md border border-white/10 px-5 py-2.5 rounded-2xl shadow-lg">
+                                    <svg class="w-5 h-5 text-brand" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                                    <span class="font-bold text-slate-200">Provably Fair</span>
+                                </div>
+                                <div class="flex items-center gap-2 bg-white/5 backdrop-blur-md border border-white/10 px-5 py-2.5 rounded-2xl shadow-lg">
+                                    <svg class="w-5 h-5 text-brand" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"></path></svg>
+                                    <span class="font-bold text-slate-200">Instant Payouts</span>
+                                </div>
+                                <div class="flex items-center gap-2 bg-white/5 backdrop-blur-md border border-white/10 px-5 py-2.5 rounded-2xl shadow-lg">
+                                    <svg class="w-5 h-5 text-brand" fill="currentColor" viewBox="0 0 20 20"><path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z"></path><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-13a1 1 0 10-2 0v.092a4.535 4.535 0 00-1.676.662C6.602 6.234 6 7.009 6 8c0 .99.602 1.765 1.324 2.246.48.32 1.054.545 1.676.662v1.941c-.391-.127-.68-.317-.843-.504a1 1 0 10-1.51 1.31c.562.649 1.413 1.076 2.353 1.253V15a1 1 0 102 0v-.092a4.535 4.535 0 001.676-.662C13.398 13.766 14 12.991 14 12c0-.99-.602-1.765-1.324-2.246A4.535 4.535 0 0011 9.092V7.151c.391.127.68.317.843.504a1 1 0 101.511-1.31c-.563-.649-1.413-1.076-2.354-1.253V5z" clip-rule="evenodd"></path></svg>
+                                    <span class="font-bold text-slate-200">Rakeback</span>
+                                </div>
+                            </div>
+                            
+                            <button @click="tab = 'pvp'" class="bg-gradient-to-r from-red-600 to-red-500 hover:from-red-500 hover:to-red-400 text-white font-black text-lg py-4 px-10 rounded-2xl shadow-[0_10px_40px_rgba(239,68,68,0.4)] transition-all transform hover:scale-105 flex items-center gap-3 mx-auto lg:mx-0">
+                                Play PvP Now <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+                            </button>
+                        </div>
+                        
+                        <!-- Hero Graphic -->
+                        <div class="hidden lg:block relative">
+                            <div class="w-80 h-80 bg-[#0a0c10] rounded-[3rem] border border-white/10 flex items-center justify-center animate-float shadow-[0_0_100px_rgba(16,185,129,0.2)] relative">
+                                <div class="absolute inset-0 bg-gradient-to-br from-brand/10 to-transparent rounded-[3rem]"></div>
+                                <div class="absolute inset-0 border border-brand/30 rounded-[3rem] animate-pulse-ring"></div>
+                                <span class="text-[10rem] font-black text-transparent bg-clip-text bg-gradient-to-br from-brand to-emerald-800 drop-shadow-2xl">GL</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Games -->
+                <div class="flex items-end justify-between mb-8">
+                    <div>
+                        <h2 class="text-4xl font-black text-white tracking-tight mb-2">Popular Games</h2>
+                        <p class="text-slate-400 font-medium">Choose your game and start winning big.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+                    <!-- Dice -->
+                    <div class="game-card bg-[#12151c] rounded-3xl h-64 border border-white/5 flex flex-col items-center justify-end pb-8 shadow-lg">
+                        <div class="absolute inset-0 bg-gradient-to-t from-red-900/40 to-transparent z-0"></div>
+                        <span class="text-7xl mb-6 z-10 drop-shadow-[0_15px_25px_rgba(0,0,0,0.6)]">🎲</span>
+                        <h3 class="text-2xl font-bold text-white z-10">Dice</h3>
+                    </div>
+                    <!-- Mines -->
+                    <div class="game-card bg-[#12151c] rounded-3xl h-64 border border-white/5 flex flex-col items-center justify-end pb-8 shadow-lg">
+                        <div class="absolute inset-0 bg-gradient-to-t from-green-900/40 to-transparent z-0"></div>
+                        <span class="text-7xl mb-6 z-10 drop-shadow-[0_15px_25px_rgba(0,0,0,0.6)]">💣</span>
+                        <h3 class="text-2xl font-bold text-white z-10">Mines</h3>
+                    </div>
+                    <!-- Crash -->
+                    <div class="game-card bg-[#12151c] rounded-3xl h-64 border border-white/5 flex flex-col items-center justify-end pb-8 shadow-lg">
+                        <div class="absolute inset-0 bg-gradient-to-t from-orange-900/40 to-transparent z-0"></div>
+                        <span class="text-7xl mb-6 z-10 drop-shadow-[0_15px_25px_rgba(0,0,0,0.6)]">🚀</span>
+                        <h3 class="text-2xl font-bold text-white z-10">Crash</h3>
+                    </div>
+                    <!-- Towers -->
+                    <div class="game-card bg-[#12151c] rounded-3xl h-64 border border-white/5 flex flex-col items-center justify-end pb-8 shadow-lg">
+                        <div class="absolute inset-0 bg-gradient-to-t from-blue-900/40 to-transparent z-0"></div>
+                        <span class="text-7xl mb-6 z-10 drop-shadow-[0_15px_25px_rgba(0,0,0,0.6)]">🏢</span>
+                        <h3 class="text-2xl font-bold text-white z-10">Towers</h3>
+                    </div>
+                    <!-- Slots -->
+                    <div class="game-card bg-[#12151c] rounded-3xl h-64 border border-white/5 flex flex-col items-center justify-end pb-8 shadow-lg">
+                        <div class="absolute inset-0 bg-gradient-to-t from-yellow-900/40 to-transparent z-0"></div>
+                        <span class="text-7xl mb-6 z-10 drop-shadow-[0_15px_25px_rgba(0,0,0,0.6)]">🎰</span>
+                        <h3 class="text-2xl font-bold text-white z-10">Slots</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GIVEAWAYS TAB -->
+            <div x-show="tab === 'giveaway'" x-transition:enter="page-enter" class="w-full">
+                <div class="mb-10">
+                    <h2 class="text-4xl font-black text-white tracking-tight mb-2">Live Giveaways</h2>
+                    <p class="text-slate-400 font-medium">Enter to win massive gem prizes for free.</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="relative bg-[#12151c] p-1 rounded-[2rem] overflow-hidden group border border-white/5 hover:border-gold/30 transition duration-500 shadow-2xl">
+                        <div class="absolute inset-0 shimmer-bg opacity-30"></div>
+                        <div class="bg-[#0a0c10] rounded-[1.8rem] p-8 relative z-10 h-full flex flex-col justify-between">
+                            <div class="flex justify-between items-start mb-6">
+                                <div class="flex items-center gap-5">
+                                    <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-gold/20 to-orange-500/10 border border-gold/30 flex items-center justify-center text-4xl shadow-inner">💎</div>
+                                    <div>
+                                        <h3 class="text-2xl font-black text-white mb-1">Weekly 1B Gems</h3>
+                                        <p class="text-slate-400 font-medium">Hosted by System</p>
+                                    </div>
+                                </div>
+                                <span class="bg-gold text-black text-xs font-black px-3 py-1 rounded-lg uppercase tracking-wider shadow-glow-gold">Active</span>
+                            </div>
+                            
+                            <div class="mb-8">
+                                <div class="flex justify-between text-sm font-bold mb-3">
+                                    <span class="text-slate-400">Time Remaining</span>
+                                    <span class="text-gold">2d 14h 22m</span>
+                                </div>
+                                <div class="w-full bg-slate-800 rounded-full h-4 overflow-hidden border border-white/5">
+                                    <div class="bg-gradient-to-r from-gold to-orange-500 h-full rounded-full relative" style="width: 65%">
+                                        <div class="absolute inset-0 bg-white/20 animate-pulse"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <button class="w-full bg-gradient-to-r from-gold to-orange-500 hover:from-orange-400 hover:to-gold text-black font-black text-lg py-4 rounded-xl transition-all transform hover:scale-[1.02] shadow-[0_10px_30px_rgba(245,158,11,0.3)]">
+                                Enter Giveaway
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PVP TAB -->
+            <div x-show="tab === 'pvp'" x-transition:enter="page-enter" class="w-full">
+                <div class="bg-[#12151c] p-12 rounded-[2.5rem] border border-white/5 relative overflow-hidden shadow-2xl">
+                    <div class="absolute top-0 right-0 w-[600px] h-[600px] bg-red-500/5 rounded-full blur-[100px]"></div>
+                    
+                    <div class="relative z-10 text-center">
+                        <h2 class="text-5xl font-black text-white mb-4 tracking-tight">PvP Matchmaking</h2>
+                        <p class="text-slate-400 text-lg font-medium mb-8">Challenge other players in real-time. Winner takes the pot.</p>
+                        <div class="inline-flex items-center gap-2 bg-red-500/10 text-red-500 px-6 py-3 rounded-2xl font-bold border border-red-500/20 mb-12 shadow-[0_0_20px_rgba(239,68,68,0.15)]">
+                            Current Tax: {{ tax }}%
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                            <button class="bg-[#0a0c10] hover:bg-[#12151c] border border-white/10 hover:border-accent/50 p-10 rounded-3xl transition-all duration-300 group hover:-translate-y-2 hover:shadow-[0_20px_40px_rgba(239,68,68,0.2)]">
+                                <div class="w-24 h-24 mx-auto bg-gradient-to-br from-white/5 to-transparent rounded-full flex items-center justify-center text-5xl mb-6 group-hover:scale-110 transition-transform shadow-inner border border-white/5">🪙</div>
+                                <h3 class="text-2xl font-black text-white mb-3">Coinflip</h3>
+                                <p class="text-slate-400 font-medium">Classic 50/50. Double or nothing.</p>
+                            </button>
+                            
+                            <button class="bg-[#0a0c10] hover:bg-[#12151c] border border-white/10 hover:border-accent/50 p-10 rounded-3xl transition-all duration-300 group hover:-translate-y-2 hover:shadow-[0_20px_40px_rgba(239,68,68,0.2)]">
+                                <div class="w-24 h-24 mx-auto bg-gradient-to-br from-white/5 to-transparent rounded-full flex items-center justify-center text-5xl mb-6 group-hover:scale-110 transition-transform shadow-inner border border-white/5">🃏</div>
+                                <h3 class="text-2xl font-black text-white mb-3">Blackjack</h3>
+                                <p class="text-slate-400 font-medium">Head-to-head against another player.</p>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- WALLET TAB -->
+            <div x-show="tab === 'wallet'" x-transition:enter="page-enter" class="w-full">
+                <div class="mb-10">
+                    <h2 class="text-4xl font-black text-white tracking-tight mb-2">Your Wallet</h2>
+                    <p class="text-slate-400 font-medium">Manage your deposits and withdrawals.</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Deposit -->
+                    <div class="bg-[#12151c] p-1 rounded-[2rem] overflow-hidden shadow-2xl relative group">
+                        <div class="absolute inset-0 bg-gradient-to-br from-brand/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                        <div class="bg-[#0a0c10] rounded-[1.8rem] p-8 relative z-10">
+                            <h3 class="text-2xl font-black text-brand mb-8 flex items-center gap-3">
+                                <div class="p-2 bg-brand/10 rounded-xl"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg></div>
+                                Deposit Gems
+                            </h3>
+                            <form action="/api/transaction" method="POST" class="flex flex-col gap-6">
+                                <input type="hidden" name="type" value="deposit">
+                                <div>
+                                    <label class="text-sm font-bold text-slate-300 mb-2 block uppercase tracking-wider">Your PS99 Username</label>
+                                    <input type="text" name="username" placeholder="Enter username..." required class="bg-[#12151c] border border-white/10 p-4 rounded-xl w-full text-white focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition placeholder-slate-600">
+                                </div>
+                                <div>
+                                    <label class="text-sm font-bold text-slate-300 mb-2 block uppercase tracking-wider">Amount (Min 1M)</label>
+                                    <div class="relative">
+                                        <input type="number" name="amount" placeholder="1000000" required class="bg-[#12151c] border border-white/10 p-4 pl-14 rounded-xl w-full text-white focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand transition placeholder-slate-600">
+                                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-2xl">💎</span>
+                                    </div>
+                                </div>
+                                <button type="submit" class="bg-brand hover:bg-brandDark text-black font-black text-lg p-4 rounded-xl shadow-[0_10px_30px_rgba(16,185,129,0.3)] transition-all transform hover:scale-[1.02] mt-2">Request Deposit</button>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <!-- Withdraw -->
+                    <div class="bg-[#12151c] p-1 rounded-[2rem] overflow-hidden shadow-2xl relative group">
+                        <div class="absolute inset-0 bg-gradient-to-br from-red-500/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                        <div class="bg-[#0a0c10] rounded-[1.8rem] p-8 relative z-10">
+                            <h3 class="text-2xl font-black text-red-500 mb-8 flex items-center gap-3">
+                                <div class="p-2 bg-red-500/10 rounded-xl"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path></svg></div>
+                                Withdraw Gems
+                            </h3>
+                            <form action="/api/transaction" method="POST" class="flex flex-col gap-6">
+                                <input type="hidden" name="type" value="withdraw">
+                                <div>
+                                    <label class="text-sm font-bold text-slate-300 mb-2 block uppercase tracking-wider">Your PS99 Username</label>
+                                    <input type="text" name="username" placeholder="Enter username..." required class="bg-[#12151c] border border-white/10 p-4 rounded-xl w-full text-white focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition placeholder-slate-600">
+                                </div>
+                                <div>
+                                    <label class="text-sm font-bold text-slate-300 mb-2 block uppercase tracking-wider">Amount (Min 1M)</label>
+                                    <div class="relative">
+                                        <input type="number" name="amount" placeholder="1000000" required class="bg-[#12151c] border border-white/10 p-4 pl-14 rounded-xl w-full text-white focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition placeholder-slate-600">
+                                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-2xl">💎</span>
+                                    </div>
+                                </div>
+                                <button type="submit" class="bg-red-500 hover:bg-red-400 text-white font-black text-lg p-4 rounded-xl shadow-[0_10px_30px_rgba(239,68,68,0.3)] transition-all transform hover:scale-[1.02] mt-2">Request Withdraw</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </main>
+    </div>
+
+    <script>
+        async function claimDaily() {
+            const res = await fetch('/api/daily', { method: 'POST' });
+            const data = await res.json();
+            if (res.ok) { 
+                alert(`Claimed ${data.reward.toLocaleString()} Gems!`); 
+                location.reload(); 
+            } 
+            else { alert(data.error); }
+        }
+    </script>
+</body>
+                  </html>
