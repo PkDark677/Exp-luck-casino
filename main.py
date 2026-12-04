@@ -78,14 +78,121 @@ def get_current_user(request: Request) -> Optional[dict]:
 async def index(request: Request):
     user = get_current_user(request)
     if not user:
-        auth_url = f"https://discord.com/api/oauth2/authorize?client_id={CLIENT_ID}&redirect_uri={REDIRECT_URI}&response_type=code&scope=identify"
+        # Ensure the redirect URI is the callback, not the root
+        safe_redirect = REDIRECT_URI if REDIRECT_URI.endswith('/callback') else REDIRECT_URI.rstrip('/') + '/callback'
+        auth_url = f"https://discord.com/api/oauth2/authorize?client_id={CLIENT_ID}&redirect_uri={safe_redirect}&response_type=code&scope=identify"
+        
         return HTMLResponse(f'''
-            <body style="background:#0f1115; color:white; display:flex; justify-content:center; align-items:center; height:100vh; font-family:sans-serif; margin:0;">
-                <div style="text-align:center;">
-                    <h1 style="font-size:4rem; margin-bottom:20px; font-weight:800; color:#10b981; text-shadow: 0 0 20px rgba(16,185,129,0.5);">EXP LUCK</h1>
-                    <a href="{auth_url}" style="background:#5865F2; padding:15px 40px; border-radius:12px; text-decoration:none; color:white; font-size:20px; font-weight:bold; display:inline-block; transition:0.2s; box-shadow: 0 10px 20px rgba(88,101,242,0.3);" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">Login with Discord</a>
+            <!DOCTYPE html>
+            <html lang="en">
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <title>EXP Luck | Login</title>
+                <script src="https://cdn.tailwindcss.com"></script>
+                <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
+                <style>
+                    body {{ 
+                        background-color: #0a0c10; 
+                        color: white; 
+                        font-family: 'Outfit', sans-serif; 
+                        display: flex; 
+                        justify-content: center; 
+                        align-items: center; 
+                        height: 100vh; 
+                        margin: 0; 
+                        overflow: hidden;
+                        background-image: radial-gradient(circle at 50% 0%, #10b98122 0%, transparent 50%), radial-gradient(circle at 100% 100%, #ef444422 0%, transparent 50%);
+                    }}
+                    
+                    /* Floating Orbs */
+                    .orb {{ position: absolute; border-radius: 50%; filter: blur(80px); z-index: 0; animation: float 8s infinite ease-in-out; }}
+                    .orb-1 {{ width: 400px; height: 400px; background: rgba(16, 185, 129, 0.15); top: -100px; left: -100px; }}
+                    .orb-2 {{ width: 300px; height: 300px; background: rgba(239, 68, 68, 0.1); bottom: -50px; right: -50px; animation-delay: -4s; }}
+                    
+                    @keyframes float {{
+                        0% {{ transform: translate(0, 0) scale(1); }}
+                        50% {{ transform: translate(30px, 50px) scale(1.1); }}
+                        100% {{ transform: translate(0, 0) scale(1); }}
+                    }}
+
+                    .glass-card {{
+                        background: rgba(18, 21, 28, 0.7);
+                        backdrop-filter: blur(20px);
+                        border: 1px solid rgba(255, 255, 255, 0.08);
+                        border-radius: 32px;
+                        padding: 60px 40px;
+                        text-align: center;
+                        position: relative;
+                        z-index: 10;
+                        box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+                        animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+                    }}
+
+                    @keyframes slideUp {{
+                        from {{ opacity: 0; transform: translateY(40px); }}
+                        to {{ opacity: 1; transform: translateY(0); }}
+                    }}
+
+                    .logo-glow {{
+                        font-size: 5rem;
+                        font-weight: 900;
+                        background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+                        -webkit-background-clip: text;
+                        -webkit-text-fill-color: transparent;
+                        text-shadow: 0 0 40px rgba(16, 185, 129, 0.4);
+                        margin-bottom: 10px;
+                        animation: pulse-glow 3s infinite;
+                    }}
+
+                    @keyframes pulse-glow {{
+                        0%, 100% {{ filter: drop-shadow(0 0 15px rgba(16,185,129,0.5)); }}
+                        50% {{ filter: drop-shadow(0 0 30px rgba(16,185,129,0.8)); }}
+                    }}
+
+                    .btn-discord {{
+                        background: #5865F2;
+                        color: white;
+                        padding: 16px 40px;
+                        border-radius: 16px;
+                        font-size: 1.2rem;
+                        font-weight: 800;
+                        text-decoration: none;
+                        display: inline-flex;
+                        align-items: center;
+                        justify-content: center;
+                        gap: 12px;
+                        width: 100%;
+                        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+                        box-shadow: 0 10px 30px rgba(88, 101, 242, 0.4);
+                    }}
+                    .btn-discord:hover {{
+                        background: #4752C4;
+                        transform: translateY(-4px) scale(1.02);
+                        box-shadow: 0 15px 40px rgba(88, 101, 242, 0.6);
+                    }}
+                </style>
+            </head>
+            <body>
+                <div class="orb orb-1"></div>
+                <div class="orb orb-2"></div>
+                
+                <div class="glass-card">
+                    <div class="logo-glow">GL</div>
+                    <h1 style="font-size: 2rem; font-weight: 800; margin-bottom: 8px;">Welcome to EXP Luck</h1>
+                    <p style="color: #94a3b8; margin-bottom: 40px; font-size: 1.1rem;">The ultimate PS99 Casino experience.</p>
+                    
+                    <a href="{auth_url}" class="btn-discord">
+                        <svg width="28" height="28" viewBox="0 0 127.14 96.36" fill="currentColor"><path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1,105.25,105.25,0,0,0,32.19-16.14c2.64-27.38-4.51-51.11-19.2-72.15ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,46,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.31,60,73.31,53s5-12.74,11.43-12.74S96.2,46,96.12,53,91.08,65.69,84.69,65.69Z"/></svg>
+                        Login with Discord
+                    </a>
+                    
+                    <p style="margin-top: 30px; font-size: 0.9rem; color: #64748b;">
+                        By logging in, you agree to our Terms of Service.
+                    </p>
                 </div>
             </body>
+            </html>
         ''')
     
     tax = get_setting("pvp_tax", "10")
@@ -102,7 +209,7 @@ async def callback(request: Request, code: str):
         token_data = r.json()
         
         if "access_token" not in token_data:
-            return HTMLResponse("Authentication failed. Check your Client Secret and Redirect URI in Render Environment Variables.", status_code=400)
+            return HTMLResponse(f"Authentication failed. Error: {token_data}. Check your Client Secret and Redirect URI in Render Environment Variables.", status_code=400)
             
         user_r = await client.get("https://discord.com/api/users/@me", headers={"Authorization": f"Bearer {token_data['access_token']}"})
         user_data = user_r.json()
