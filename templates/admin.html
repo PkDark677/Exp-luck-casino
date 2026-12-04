@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EXP Luck | Admin Control</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: '#10b981',
+                        brandDark: '#047857',
+                        bgDark: '#0a0c10',
+                        panel: '#12151c',
+                        accent: '#ef4444',
+                    },
+                    fontFamily: { sans: ['Outfit', 'sans-serif'] },
+                    boxShadow: {
+                        'glow-green': '0 0 20px rgba(16, 185, 129, 0.4)',
+                        'glow-red': '0 0 20px rgba(239, 68, 68, 0.4)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #0a0c10; color: #e2e8f0; font-family: 'Outfit', sans-serif; }
+        .glass-panel { background: rgba(18, 21, 28, 0.6); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.05); }
+        
+        /* Inputs */
+        input { background-color: #12151c; border: 1px solid rgba(255,255,255,0.1); color: white; padding: 10px 16px; border-radius: 12px; outline: none; transition: all 0.3s; }
+        input:focus { border-color: #10b981; box-shadow: 0 0 10px rgba(16,185,129,0.2); }
+        
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0a0c10; }
+        ::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #10b981; }
+
+        /* Row Animation */
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+        .table-row { animation: slideIn 0.4s ease-out forwards; opacity: 0; }
+        .table-row:nth-child(1) { animation-delay: 0.1s; }
+        .table-row:nth-child(2) { animation-delay: 0.2s; }
+        .table-row:nth-child(3) { animation-delay: 0.3s; }
+        .table-row:nth-child(4) { animation-delay: 0.4s; }
+    </style>
+</head>
+<body class="min-h-screen p-6 md:p-10 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-gray-900 via-[#0a0c10] to-black">
+
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <div class="flex flex-col md:flex-row justify-between items-center mb-10 gap-4">
+            <div class="flex items-center gap-4">
+                <div class="bg-red-500/10 p-3 rounded-2xl border border-red-500/30 shadow-glow-red">
+                    <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                </div>
+                <div>
+                    <h1 class="text-3xl font-black text-white tracking-tight">Admin Control</h1>
+                    <p class="text-slate-400 font-medium">Manage users, taxes, and transactions</p>
+                </div>
+            </div>
+            <a href="/" class="bg-white/5 hover:bg-white/10 border border-white/10 px-6 py-3 rounded-xl font-bold transition-all flex items-center gap-2 group">
+                <svg class="w-5 h-5 group-hover:-translate-x-1 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                Back to Casino
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+            <!-- Tax Settings -->
+            <div class="glass-panel p-8 rounded-[2rem] relative overflow-hidden group">
+                <div class="absolute -right-10 -top-10 w-40 h-40 bg-brand/10 rounded-full blur-2xl group-hover:bg-brand/20 transition"></div>
+                <h2 class="text-xl font-bold mb-6 text-white relative z-10">Tax Settings</h2>
+                <form action="/api/admin/set_tax" method="POST" class="flex flex-col gap-4 relative z-10">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-400 mb-2 uppercase tracking-wider">PvP Tax (%)</label>
+                        <div class="relative">
+                            <input type="number" name="tax" value="{{ tax }}" class="w-full text-lg font-bold pl-12">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-xl text-brand">%</span>
+                        </div>
+                    </div>
+                    <button class="bg-brand hover:bg-brandDark text-black font-black text-lg py-3 rounded-xl shadow-[0_10px_20px_rgba(16,185,129,0.2)] transition transform hover:scale-[1.02]">Save Tax Rate</button>
+                </form>
+            </div>
+
+            <!-- Pending Transactions -->
+            <div class="glass-panel p-8 rounded-[2rem] lg:col-span-2 relative overflow-hidden">
+                <h2 class="text-xl font-bold mb-6 text-white flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+                    Pending Requests
+                </h2>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-white/10 text-slate-400 text-sm uppercase tracking-wider">
+                                <th class="pb-4 font-bold">User ID</th>
+                                <th class="pb-4 font-bold">Type</th>
+                                <th class="pb-4 font-bold">Amount</th>
+                                <th class="pb-4 font-bold text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for tx in txs %}
+                            <tr class="table-row border-b border-white/5 hover:bg-white/5 transition">
+                                <td class="py-4 text-slate-300 font-medium">{{ tx.user_id }}</td>
+                                <td class="py-4 font-bold {% if tx.type == 'deposit' %}text-brand{% else %}text-red-500{% endif %}">{{ tx.type.title() }}</td>
+                                <td class="py-4 font-black text-white text-lg">{{ "{:,}".format(tx.amount) }}</td>
+                                <td class="py-4 text-right">
+                                    <form action="/api/admin/approve_tx" method="POST" class="inline-block">
+                                        <input type="hidden" name="tx_id" value="{{ tx.id }}">
+                                        <button type="submit" class="bg-brand hover:bg-brandDark text-black px-5 py-2 rounded-lg text-sm font-bold transition shadow-[0_0_15px_rgba(16,185,129,0.3)]">Approve</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center py-10 text-slate-500 font-medium">No pending transactions right now.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Users Management -->
+        <div class="glass-panel p-8 rounded-[2rem] relative overflow-hidden">
+            <h2 class="text-xl font-bold mb-6 text-white">Manage Users</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-white/10 text-slate-400 text-sm uppercase tracking-wider">
+                            <th class="pb-4 font-bold">ID</th>
+                            <th class="pb-4 font-bold">Username</th>
+                            <th class="pb-4 font-bold">Balance</th>
+                            <th class="pb-4 font-bold">Role</th>
+                            <th class="pb-4 font-bold text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users %}
+                        <tr class="table-row border-b border-white/5 hover:bg-white/5 transition">
+                            <td class="py-4 text-slate-400 font-mono text-sm">{{ u.user_id }}</td>
+                            <td class="py-4 font-bold text-white">{{ u.username }}</td>
+                            <td class="py-4 font-black text-brand text-lg">{{ "{:,}".format(u.balance) }}</td>
+                            <td class="py-4">
+                                {% if u.user_id == owner_id %}
+                                    <span class="bg-red-500/20 text-red-500 border border-red-500/30 px-3 py-1 rounded-lg text-xs font-black uppercase tracking-wider shadow-glow-red">Owner</span>
+                                {% elif u.is_admin == 1 %}
+                                    <span class="bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 px-3 py-1 rounded-lg text-xs font-black uppercase tracking-wider">Admin</span>
+                                {% else %}
+                                    <span class="bg-slate-700/50 text-slate-400 border border-slate-600/50 px-3 py-1 rounded-lg text-xs font-black uppercase tracking-wider">User</span>
+                                {% endif %}
+                            </td>
+                            <td class="py-4">
+                                <div class="flex justify-end gap-3">
+                                    <form action="/api/admin/edit_balance" method="POST" class="flex items-center gap-2 bg-[#12151c] p-1.5 rounded-xl border border-white/10">
+                                        <input type="hidden" name="target_id" value="{{ u.user_id }}">
+                                        <input type="number" name="amount" placeholder="+/-" class="w-24 !bg-transparent !border-none !p-2 !py-1 text-sm font-bold text-center focus:!shadow-none">
+                                        <button type="submit" class="bg-gold hover:bg-yellow-500 text-black px-3 py-1.5 rounded-lg text-sm font-black transition">Edit</button>
+                                    </form>
+                                    
+                                    {% if u.is_admin == 0 and u.user_id != owner_id %}
+                                    <form action="/api/admin/make_admin" method="POST">
+                                        <input type="hidden" name="target_id" value="{{ u.user_id }}">
+                                        <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl text-sm font-bold transition shadow-lg shadow-indigo-500/20">Promote</button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
