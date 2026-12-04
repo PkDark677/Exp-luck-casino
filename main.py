@@ -21,7 +21,6 @@ SECRET_KEY = os.getenv("SECRET_KEY", secrets.token_hex(32))
 OWNER_ID = int(os.getenv("OWNER_ID", "0"))
 
 # ================= DATABASE =================
-# Using /tmp/ for Render free tier (Note: Data resets on restart)
 db_path = "/tmp/webcasino.db" if os.getenv("RENDER") else "webcasino.db"
 db = sqlite3.connect(db_path, check_same_thread=False, timeout=20)
 db.row_factory = sqlite3.Row
@@ -48,13 +47,6 @@ CREATE TABLE IF NOT EXISTS transactions (
     status TEXT DEFAULT 'pending',
     created_at INTEGER
 );
-CREATE TABLE IF NOT EXISTS giveaways (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    prize INTEGER,
-    host_id INTEGER,
-    ends_at INTEGER,
-    winner_id INTEGER DEFAULT 0
-);
 """)
 
 def now() -> int: return int(time.time())
@@ -73,7 +65,6 @@ def format_number(value):
     return f"{value:,}"
 templates.env.filters['format_number'] = format_number
 
-# Create static folder if it doesn't exist
 os.makedirs("static", exist_ok=True)
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
@@ -91,8 +82,8 @@ async def index(request: Request):
         return HTMLResponse(f'''
             <body style="background:#0f1115; color:white; display:flex; justify-content:center; align-items:center; height:100vh; font-family:sans-serif; margin:0;">
                 <div style="text-align:center;">
-                    <h1 style="font-size:3rem; margin-bottom:20px; font-weight:800; color:#10b981;">EXP LUCK</h1>
-                    <a href="{auth_url}" style="background:#5865F2; padding:15px 40px; border-radius:8px; text-decoration:none; color:white; font-size:20px; font-weight:bold; display:inline-block; transition:0.2s;" onmouseover="this.style.background='#4752C4'" onmouseout="this.style.background='#5865F2'">Login with Discord</a>
+                    <h1 style="font-size:4rem; margin-bottom:20px; font-weight:800; color:#10b981; text-shadow: 0 0 20px rgba(16,185,129,0.5);">EXP LUCK</h1>
+                    <a href="{auth_url}" style="background:#5865F2; padding:15px 40px; border-radius:12px; text-decoration:none; color:white; font-size:20px; font-weight:bold; display:inline-block; transition:0.2s; box-shadow: 0 10px 20px rgba(88,101,242,0.3);" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">Login with Discord</a>
                 </div>
             </body>
         ''')
