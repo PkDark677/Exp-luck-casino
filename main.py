@@ -78,7 +78,6 @@ def get_current_user(request: Request) -> Optional[dict]:
 async def index(request: Request):
     user = get_current_user(request)
     if not user:
-        # Ensure the redirect URI is the callback, not the root
         safe_redirect = REDIRECT_URI if REDIRECT_URI.endswith('/callback') else REDIRECT_URI.rstrip('/') + '/callback'
         auth_url = f"https://discord.com/api/oauth2/authorize?client_id={CLIENT_ID}&redirect_uri={safe_redirect}&response_type=code&scope=identify"
         
@@ -104,8 +103,6 @@ async def index(request: Request):
                         overflow: hidden;
                         background-image: radial-gradient(circle at 50% 0%, #10b98122 0%, transparent 50%), radial-gradient(circle at 100% 100%, #ef444422 0%, transparent 50%);
                     }}
-                    
-                    /* Floating Orbs */
                     .orb {{ position: absolute; border-radius: 50%; filter: blur(80px); z-index: 0; animation: float 8s infinite ease-in-out; }}
                     .orb-1 {{ width: 400px; height: 400px; background: rgba(16, 185, 129, 0.15); top: -100px; left: -100px; }}
                     .orb-2 {{ width: 300px; height: 300px; background: rgba(239, 68, 68, 0.1); bottom: -50px; right: -50px; animation-delay: -4s; }}
@@ -115,7 +112,6 @@ async def index(request: Request):
                         50% {{ transform: translate(30px, 50px) scale(1.1); }}
                         100% {{ transform: translate(0, 0) scale(1); }}
                     }}
-
                     .glass-card {{
                         background: rgba(18, 21, 28, 0.7);
                         backdrop-filter: blur(20px);
@@ -128,12 +124,10 @@ async def index(request: Request):
                         box-shadow: 0 20px 50px rgba(0,0,0,0.5);
                         animation: slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
                     }}
-
                     @keyframes slideUp {{
                         from {{ opacity: 0; transform: translateY(40px); }}
                         to {{ opacity: 1; transform: translateY(0); }}
                     }}
-
                     .logo-glow {{
                         font-size: 5rem;
                         font-weight: 900;
@@ -144,12 +138,10 @@ async def index(request: Request):
                         margin-bottom: 10px;
                         animation: pulse-glow 3s infinite;
                     }}
-
                     @keyframes pulse-glow {{
                         0%, 100% {{ filter: drop-shadow(0 0 15px rgba(16,185,129,0.5)); }}
                         50% {{ filter: drop-shadow(0 0 30px rgba(16,185,129,0.8)); }}
                     }}
-
                     .btn-discord {{
                         background: #5865F2;
                         color: white;
@@ -176,51 +168,51 @@ async def index(request: Request):
             <body>
                 <div class="orb orb-1"></div>
                 <div class="orb orb-2"></div>
-                
                 <div class="glass-card">
                     <div class="logo-glow">GL</div>
                     <h1 style="font-size: 2rem; font-weight: 800; margin-bottom: 8px;">Welcome to EXP Luck</h1>
                     <p style="color: #94a3b8; margin-bottom: 40px; font-size: 1.1rem;">The ultimate PS99 Casino experience.</p>
-                    
                     <a href="{auth_url}" class="btn-discord">
                         <svg width="28" height="28" viewBox="0 0 127.14 96.36" fill="currentColor"><path d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1,105.25,105.25,0,0,0,32.19-16.14c2.64-27.38-4.51-51.11-19.2-72.15ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,46,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.31,60,73.31,53s5-12.74,11.43-12.74S96.2,46,96.12,53,91.08,65.69,84.69,65.69Z"/></svg>
                         Login with Discord
                     </a>
-                    
-                    <p style="margin-top: 30px; font-size: 0.9rem; color: #64748b;">
-                        By logging in, you agree to our Terms of Service.
-                    </p>
+                    <p style="margin-top: 30px; font-size: 0.9rem; color: #64748b;">By logging in, you agree to our Terms of Service.</p>
                 </div>
             </body>
             </html>
         ''')
     
     tax = get_setting("pvp_tax", "10")
-    return templates.TemplateResponse("index.html", {"request": request, "user": user, "tax": tax, "owner_id": OWNER_ID})
+    # Fixed the TemplateResponse format here
+    return templates.TemplateResponse(request=request, name="index.html", context={"user": user, "tax": tax, "owner_id": OWNER_ID})
 
 @app.get("/callback")
 async def callback(request: Request, code: str):
-    async with httpx.AsyncClient() as client:
-        data = {
-            "client_id": CLIENT_ID, "client_secret": CLIENT_SECRET,
-            "grant_type": "authorization_code", "code": code, "redirect_uri": REDIRECT_URI
-        }
-        r = await client.post("https://discord.com/api/oauth2/token", data=data, headers={"Content-Type": "application/x-www-form-urlencoded"})
-        token_data = r.json()
-        
-        if "access_token" not in token_data:
-            return HTMLResponse(f"Authentication failed. Error: {token_data}. Check your Client Secret and Redirect URI in Render Environment Variables.", status_code=400)
+    try:
+        async with httpx.AsyncClient() as client:
+            data = {
+                "client_id": CLIENT_ID, "client_secret": CLIENT_SECRET,
+                "grant_type": "authorization_code", "code": code, "redirect_uri": REDIRECT_URI
+            }
+            r = await client.post("https://discord.com/api/oauth2/token", data=data, headers={"Content-Type": "application/x-www-form-urlencoded"})
+            token_data = r.json()
             
-        user_r = await client.get("https://discord.com/api/users/@me", headers={"Authorization": f"Bearer {token_data['access_token']}"})
-        user_data = user_r.json()
-        uid = int(user_data["id"])
-        uname = user_data["username"]
+            if "access_token" not in token_data:
+                return HTMLResponse(f"Authentication failed. Error: {token_data}. Check your Client Secret and Redirect URI in Render Environment Variables.", status_code=400)
+                
+            user_r = await client.get("https://discord.com/api/users/@me", headers={"Authorization": f"Bearer {token_data['access_token']}"})
+            user_data = user_r.json()
+            uid = int(user_data["id"])
+            uname = user_data["username"]
 
-    db.execute("INSERT OR IGNORE INTO users (user_id, username) VALUES (?, ?)", (uid, uname))
-    
-    response = RedirectResponse("/")
-    response.set_cookie("user_id", str(uid), httponly=True, max_age=86400*7)
-    return response
+        db.execute("INSERT OR IGNORE INTO users (user_id, username) VALUES (?, ?)", (uid, uname))
+        
+        response = RedirectResponse("/")
+        response.set_cookie("user_id", str(uid), httponly=True, max_age=86400*7)
+        return response
+    except Exception as e:
+        print(f"CALLBACK ERROR: {e}")
+        return HTMLResponse(f"Internal Server Error during login: {e}", status_code=500)
 
 @app.get("/logout")
 async def logout():
@@ -262,7 +254,8 @@ async def admin_panel(request: Request):
         
     users = [dict(r) for r in db.execute("SELECT * FROM users").fetchall()]
     txs = [dict(r) for r in db.execute("SELECT * FROM transactions WHERE status = 'pending'").fetchall()]
-    return templates.TemplateResponse("admin.html", {"request": request, "user": user, "users": users, "txs": txs, "tax": get_setting("pvp_tax", "10"), "owner_id": OWNER_ID})
+    
+    return templates.TemplateResponse(request=request, name="admin.html", context={"user": user, "users": users, "txs": txs, "tax": get_setting("pvp_tax", "10"), "owner_id": OWNER_ID})
 
 @app.post("/api/admin/set_tax")
 async def set_tax(request: Request, tax: int = Form(...)):
